@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth"
+import { jwt } from "better-auth/plugins"
 import { drizzleAdapter } from "@better-auth/drizzle-adapter"
 import { nextCookies } from "better-auth/next-js"
 import { db } from "@workspace/database"
@@ -86,7 +87,13 @@ export const auth = betterAuth({
     joins: true,
   },
 
-  plugins: [nextCookies()],
+  plugins: [
+    // Publishes /api/auth/jwks so services outside this Next.js process
+    // (apps/api, the FastAPI backend) can verify sessions statelessly —
+    // signature + issuer + audience, no DB/network round-trip back here.
+    jwt(),
+    nextCookies(), // must be last
+  ],
 })
 
 // Type exports for consumers
