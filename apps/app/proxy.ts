@@ -3,7 +3,8 @@ import type { NextRequest } from "next/server"
 import { authClient } from "./lib/auth-client"
 import type { Session, User } from "better-auth"
 
-const PROTECTED_PREFIXES = ["/home", "/settings"]
+const PROTECTED_PREFIXES = ["/home", "/settings", "/team", "/onboarding"]
+const ONBOARDING_PREFIX = "/onboarding"
 const AUTH_PREFIXES = [
   "/login",
   "/signup",
@@ -17,6 +18,8 @@ export const config = {
   matcher: [
     "/home/:path*",
     "/settings/:path*",
+    "/team/:path*",
+    "/onboarding/:path*",
     "/login",
     "/signup",
     "/forgot-password",
@@ -57,6 +60,27 @@ export async function proxy(request: NextRequest) {
 
   if (isProtected && session?.user && !session.user.emailVerified) {
     return NextResponse.redirect(new URL("/verify-email", request.url))
+  }
+
+  // A verified session with no organization yet gets routed to onboarding
+  // before anything else — exempt the onboarding route itself to avoid a
+  // redirect loop.
+  if (
+    isProtected &&
+    session?.session &&
+    session.user?.emailVerified &&
+    !pathname.startsWith(ONBOARDING_PREFIX)
+  ) {
+    const membershipCheck = await fetch(
+      new URL("/api/membership/status", request.url),
+      { headers: { cookie: request.headers.get("cookie") || "" } },
+    )
+    const { hasMembership } = (await membershipCheck.json()) as {
+      hasMembership: boolean
+    }
+    if (!hasMembership) {
+      return NextResponse.redirect(new URL("/onboarding/organization", request.url))
+    }
   }
 
   if (isAuthPage && session?.session) {

@@ -1,6 +1,7 @@
 import { mailer } from "./transport.js"
 import { VerifyEmail } from "./templates/verify-email.js"
 import { ResetPassword } from "./templates/reset-password.js"
+import { InviteMember } from "./templates/invite-member.js"
 import type { MailerTransport, SendArgs } from "./types.js"
 
 export { mailer, type MailerTransport, type SendArgs }
@@ -60,4 +61,5 @@ export async function sendAuthEmail(opts: {
 export const templates = {
 	VerifyEmail,
 	ResetPassword,
+	InviteMember,
 }

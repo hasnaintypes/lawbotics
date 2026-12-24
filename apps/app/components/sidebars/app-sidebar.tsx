@@ -19,7 +19,7 @@ import {
 } from "@workspace/ui/components/sidebar"
 import { APP_NAME } from "@workspace/ui/lib/config"
 
-import { Home, Settings } from "lucide-react"
+import { Home, Settings, Users } from "lucide-react"
 
 /**
  * Pinned "Home" entry rendered below the brand header. Always visible —
@@ -38,6 +38,28 @@ function HomeShortcut() {
         <Link href="/home">
           <Home />
           <span>Home</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  )
+}
+
+/**
+ * "Team" entry — members and roles for the current organization (PRD §4
+ * sidebar IA: a top-level workspace item, not nested under Settings).
+ */
+function TeamShortcut() {
+  const pathname = usePathname()
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        asChild
+        tooltip="Team"
+        isActive={pathname === "/team"}
+      >
+        <Link href="/team">
+          <Users />
+          <span>Team</span>
         </Link>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -113,6 +135,7 @@ export function AppSidebar({
         <SidebarGroup>
           <SidebarMenu>
             <HomeShortcut />
+            <TeamShortcut />
           </SidebarMenu>
         </SidebarGroup>
         {inSettings ? <SettingsNav /> : <SettingsShortcut />}
