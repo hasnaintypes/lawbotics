@@ -51,3 +51,12 @@ next-env.d.ts
 # content-collections
 .content-collections
 temp/
+
+# python (apps/api, apps/worker)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
