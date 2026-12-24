@@ -13,6 +13,11 @@
       "types": "./dist/types.d.ts",
       "import": "./dist/types.js",
       "default": "./dist/types.js"
+    },
+    "./membership": {
+      "types": "./dist/membership.d.ts",
+      "import": "./dist/membership.js",
+      "default": "./dist/membership.js"
     }
   },
   "types": "./dist/auth.d.ts",
