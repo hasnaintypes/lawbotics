@@ -15,6 +15,13 @@
       "when": 1798132763164,
       "tag": "0001_cool_jazinda",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798463363965,
+      "tag": "0002_giant_menace",
+      "breakpoints": true
     }
   ]
 }

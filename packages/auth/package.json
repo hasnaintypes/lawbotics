@@ -28,7 +28,7 @@
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "auth:generate": "pnpm exec auth generate --config ./src/auth.ts --output ../database/src/schema/auth.ts --yes"
+    "auth:generate": "pnpm --config.ignore-scripts=true dlx @better-auth/cli@1.4.22 generate --config ./src/auth.ts --output ../database/src/schema/auth.ts --yes"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "catalog:",
