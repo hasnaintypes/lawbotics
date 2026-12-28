@@ -38,6 +38,8 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
+    "@neon/config": "catalog:",
+    "@neon/env": "catalog:",
     "@tanstack/react-form": "catalog:"
   }
 }
