@@ -61,3 +61,8 @@ venv/
 .ruff_cache/
 *.egg-info/
 .neon
+
+# agent skills (installed via `npx skills add`)
+.agents
+.claude
+skills-lock.json
