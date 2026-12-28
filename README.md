@@ -1,8 +1,8 @@
 <h1 align="center">LawBotics</h1>
 
 <p align="center">
-  <strong>Production-ready single-tenant SaaS starter.</strong>
-  Next.js 16 · Better Auth · Drizzle · Tailwind v4 · Deploy in minutes.
+  <strong>Proprietary SaaS platform.</strong>
+  Next.js 16 · Better Auth · Drizzle · Tailwind v4.
 </p>
 
 ---
@@ -135,4 +135,4 @@ If you need multi-tenant, start from Better Auth's `organizationPlugin` separate
 
 ## License
 
-[MIT](./LICENSE). See the LICENSE file for details.
+Proprietary. All rights reserved. This is not free or open-source software — see the [LICENSE](./LICENSE) file for details. No use, copying, modification, or distribution is permitted without prior written permission from LawBotics.

@@ -2,6 +2,7 @@
   "name": "lawbotics",
   "version": "0.0.1",
   "private": true,
+  "license": "UNLICENSED",
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
@@ -18,8 +19,6 @@
     "dedupe:check": "pnpm dedupe --check"
   },
   "devDependencies": {
-    "@changesets/changelog-git": "catalog:",
-    "@changesets/cli": "catalog:",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "prettier": "^3.9.4",
