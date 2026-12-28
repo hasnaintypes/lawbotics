@@ -1,10 +1,11 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono, Newsreader } from "next/font/google"
+import type { Metadata } from "next"
 
 import "@workspace/ui/globals.css"
 import { APP_CONFIG } from "@workspace/ui/lib/config"
 import { AppProviders } from "@/components/providers"
-import { AppFooter } from "@/components/footers/app-footer"
-import { SiteHeader } from "@/components/headers/site-header"
+import { AppFooter } from "@/components/layout/app-footer"
+import { SiteHeader } from "@/components/layout/site-header"
 import { CookieConsent } from "@workspace/cookies"
 import { Toaster } from "@workspace/ui/components/sonner"
 import { cn } from "@workspace/ui/lib/utils"
@@ -16,9 +17,32 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 })
 
-export const metadata = {
-  title: APP_CONFIG.name,
+const fontSerif = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-serif",
+})
+
+const TAGLINE_TITLE = `${APP_CONFIG.name} | AI for Legal Professionals`
+
+export const metadata: Metadata = {
+  metadataBase: new URL(APP_CONFIG.url),
+  title: {
+    default: TAGLINE_TITLE,
+    template: `${APP_CONFIG.name} | %s`,
+  },
   description: APP_CONFIG.description,
+  openGraph: {
+    type: "website",
+    siteName: APP_CONFIG.name,
+    title: TAGLINE_TITLE,
+    description: APP_CONFIG.description,
+    url: APP_CONFIG.url,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TAGLINE_TITLE,
+    description: APP_CONFIG.description,
+  },
 }
 
 export default function RootLayout({
@@ -30,13 +54,19 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn(
+        "antialiased",
+        fontMono.variable,
+        fontSerif.variable,
+        "font-sans",
+        geist.variable,
+      )}
     >
       <body>
         <AppProviders>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 pt-16">{children}</main>
             <AppFooter />
             <CookieConsent />
             <Toaster />

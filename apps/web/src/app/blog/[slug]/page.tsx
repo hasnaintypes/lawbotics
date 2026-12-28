@@ -2,9 +2,9 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowLeft, ArrowRight } from "lucide-react"
 import { Separator } from "@workspace/ui/components/separator"
 import { WEB_URL } from "@/lib/urls"
+import { Container } from "@/components/sections/container"
 import { AuthorBio } from "@/components/blog/author-bio"
 import { PostCard } from "@/components/blog/post-card"
 import { PostMeta } from "@/components/blog/post-meta"
@@ -32,7 +32,7 @@ export async function generateMetadata(
   const post = getPostBySlug(slug)
   if (!post) return {}
   return {
-    title: `${post.title} — Blog`,
+    title: post.title,
     description: post.description,
     authors: post.author ? [{ name: post.author.name }] : [],
     alternates: { canonical: post.url },
@@ -45,6 +45,12 @@ export async function generateMetadata(
       authors: post.author ? [post.author.name] : [],
       tags: post.tags,
       url: post.url,
+      ...(post.cover ? { images: [{ url: post.cover, width: 1200, height: 630 }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
     },
   }
 }
@@ -60,7 +66,7 @@ export default async function PostPage(
   const { prev, next } = getAdjacentPosts(slug)
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <Container className="mx-auto max-w-4xl py-16 sm:py-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -83,42 +89,39 @@ export default async function PostPage(
 
       <Link
         href="/blog"
-        className="mb-8 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-12 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="size-3.5" />
-        Back to blog
+        ← Back to blog
       </Link>
 
       {post.cover ? (
-        <figure className="mb-10 overflow-hidden rounded-xl border border-border/40 bg-muted">
-          <div className="relative aspect-video w-full">
-            <Image
-              src={post.cover}
-              alt={post.title}
-              fill
-              className="object-cover"
-              priority
-              sizes="(max-width: 768px) 100vw, 1200px"
-            />
-          </div>
-        </figure>
+        <div className="relative mb-12 aspect-video w-full overflow-hidden border border-border/40">
+          <Image
+            src={post.cover}
+            alt={post.title}
+            fill
+            className="object-cover"
+            priority
+            sizes="(max-width: 768px) 100vw, 1200px"
+          />
+        </div>
       ) : null}
 
-      <header className="mb-10">
-        <h1 className="text-balance text-4xl font-bold tracking-tighter sm:text-5xl">
+      <header className="mb-16">
+        <h1 className="text-balance font-serif text-5xl font-bold tracking-tighter sm:text-6xl lg:text-7xl">
           {post.title}
         </h1>
-        <p className="mt-4 text-pretty text-lg text-muted-foreground">
+        <p className="mt-6 text-pretty text-lg text-muted-foreground">
           {post.description}
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
           <PostMeta post={post} />
         </div>
       </header>
 
-      <div className="lg:grid lg:grid-cols-[1fr_180px] lg:gap-12">
+      <div className="lg:grid lg:grid-cols-[1fr_180px] lg:gap-16">
         <div className="min-w-0">
-          <Prose id="article-prose" className="mt-10">
+          <Prose id="article-prose">
             <MdxRenderer code={post.mdxCode} />
           </Prose>
         </div>
@@ -132,38 +135,32 @@ export default async function PostPage(
       {(prev || next) && (
         <>
           <Separator className="my-12" />
-          <nav className="grid gap-4 sm:grid-cols-2" aria-label="Post navigation">
+          <nav className="flex items-start justify-between gap-4" aria-label="Post navigation">
             {prev ? (
               <Link
                 href={prev.url}
-                className="group flex flex-col gap-1 rounded-lg border border-border/40 p-4 transition-colors hover:border-foreground/30 hover:bg-muted/30"
+                className="group flex flex-col gap-1 text-muted-foreground transition-colors hover:text-foreground"
               >
-                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <ArrowLeft className="size-3" />
-                  Previous
-                </span>
+                <span className="text-xs">← Previous</span>
                 <span className="text-sm font-medium text-foreground/90 group-hover:text-foreground">
                   {prev.title}
                 </span>
               </Link>
             ) : (
-              <div />
+              <span />
             )}
             {next ? (
               <Link
                 href={next.url}
-                className="group flex flex-col gap-1 rounded-lg border border-border/40 p-4 text-right transition-colors hover:border-foreground/30 hover:bg-muted/30"
+                className="group flex flex-col items-end gap-1 text-right text-muted-foreground transition-colors hover:text-foreground"
               >
-                <span className="inline-flex items-center justify-end gap-1 text-xs text-muted-foreground">
-                  Next
-                  <ArrowRight className="size-3" />
-                </span>
+                <span className="text-xs">Next →</span>
                 <span className="text-sm font-medium text-foreground/90 group-hover:text-foreground">
                   {next.title}
                 </span>
               </Link>
             ) : (
-              <div />
+              <span />
             )}
           </nav>
         </>
@@ -171,7 +168,7 @@ export default async function PostPage(
 
       {related.length > 0 && (
         <section className="mt-16">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
+          <h2 className="mb-6 font-serif text-3xl font-semibold tracking-tight">
             Related reading
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -181,6 +178,6 @@ export default async function PostPage(
           </div>
         </section>
       )}
-    </article>
+    </Container>
   )
 }

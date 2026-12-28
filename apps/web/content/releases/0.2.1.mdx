@@ -1,0 +1,21 @@
+---
+title: Redline Performance Improvements
+description: Faster clause-level diffing and a fix for stale comment threads on long contracts.
+version: 0.2.1
+date: 2026-10-02
+categories: [changed, fixed]
+---
+
+# 0.2.1 — Redline Performance Improvements
+
+## What's changed
+
+### Changed
+
+- Clause-level diffing is now up to 3x faster on contracts over 40 pages
+- Reduced memory usage when comparing multiple contract versions at once
+
+### Fixed
+
+- Comment threads no longer go stale when a clause is edited after the thread opens
+- Fixed an issue where exported redlines dropped tracked formatting changes

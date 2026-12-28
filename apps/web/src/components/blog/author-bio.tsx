@@ -60,8 +60,8 @@ export function AuthorBio({
   if (list.length === 0) return null
 
   return (
-    <aside className="mt-12 rounded-xl border border-border/40 bg-muted/20 p-6">
-      <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+    <aside className="mt-16 border-t border-border/40 pt-8">
+      <p className="mb-4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
         Written by
       </p>
       {list.length === 1 ? (

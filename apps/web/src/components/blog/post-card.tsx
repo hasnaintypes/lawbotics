@@ -1,94 +1,126 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Calendar, Clock } from "lucide-react"
-import { Card, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import { cn } from "@workspace/ui/lib/utils"
 import type { Post } from "@/lib/blog/types"
-import { TagList } from "./tag-list"
+import { AvatarNextImage } from "./avatar-image"
 
-export function PostCard({ post }: { post: Post }) {
-  const hasCover = Boolean(post.cover)
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
+
+function formatDate(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number)
+  return `${String(d).padStart(2, "0")} ${MONTHS[(m ?? 1) - 1]}, ${y}`
+}
+
+export function PostCard({
+  post,
+  className,
+  variant = "card",
+}: {
+  post: Post
+  className?: string
+  variant?: "card" | "row"
+}) {
   const authors = post.authors?.length ? post.authors : post.author ? [post.author] : []
+  const author = authors[0]
+  const fallback = author?.name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase()
+
+  const authorByline = author ? (
+    <span className="inline-flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+      <Avatar className="size-6 shrink-0 overflow-hidden rounded-full">
+        {author.avatar ? <AvatarNextImage src={author.avatar} alt={author.name} /> : null}
+        <AvatarFallback className="bg-muted text-[10px] text-foreground">
+          {fallback || author.name[0]}
+        </AvatarFallback>
+      </Avatar>
+      <span className="truncate">{author.name}</span>
+    </span>
+  ) : null
+
+  if (variant === "row") {
+    return (
+      <Link href={post.url} className={cn("group block py-10", className)}>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          {post.tags[0] ? (
+            <span className="font-medium tracking-wide text-foreground/80 uppercase">
+              {post.tags[0]}
+            </span>
+          ) : null}
+          <span aria-hidden="true">·</span>
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+        </div>
+        <h3 className="mt-3 text-balance font-serif text-3xl leading-snug font-semibold tracking-tight text-foreground transition-colors group-hover:text-foreground/70 sm:text-4xl">
+          {post.title}
+        </h3>
+        <p className="mt-3 max-w-2xl text-pretty text-base text-muted-foreground">
+          {post.description}
+        </p>
+        {authorByline ? <div className="mt-5">{authorByline}</div> : null}
+        {post.cover ? (
+          <div className="relative mt-6 aspect-[21/9] w-full overflow-hidden border border-border/40">
+            <Image
+              src={post.cover}
+              alt={post.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 900px"
+            />
+          </div>
+        ) : null}
+      </Link>
+    )
+  }
 
   return (
-    <Card className="group h-full overflow-hidden transition-colors hover:border-foreground/30 hover:bg-muted/30">
-      {hasCover ? (
-        <Link
-          href={post.url}
-          className="relative block aspect-video w-full overflow-hidden bg-muted"
-          tabIndex={-1}
-          aria-hidden="true"
-        >
-          <Image
-            src={post.cover!}
-            alt=""
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        </Link>
-      ) : null}
-
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="size-3" />
-            <time dateTime={post.date}>{post.date}</time>
+    <Link
+      href={post.url}
+      className={cn(
+        "group flex flex-col gap-6 px-6 py-10 transition-colors hover:bg-muted/40 sm:px-8 sm:py-14",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-3 text-sm">
+        {author ? (
+          <span className="inline-flex min-w-0 items-center gap-2 text-muted-foreground">
+            <Avatar className="size-5 shrink-0 overflow-hidden rounded-full">
+              {author.avatar ? <AvatarNextImage src={author.avatar} alt={author.name} /> : null}
+              <AvatarFallback className="bg-muted text-[10px] text-foreground">
+                {fallback || author.name[0]}
+              </AvatarFallback>
+            </Avatar>
+            <span className="truncate">{author.name}</span>
           </span>
-          <span aria-hidden>·</span>
-          <span className="inline-flex items-center gap-1">
-            <Clock className="size-3" />
-            {post.readingTime} min read
-          </span>
-          {post.tags.length > 0 ? (
+        ) : (
+          <span />
+        )}
+        <span className="shrink-0 text-muted-foreground">
+          {formatDate(post.date)}
+          {post.tags[0] ? (
             <>
-              <span aria-hidden>·</span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {post.tags.slice(0, 2).map((tag) => (
-                  <Link
-                    key={tag}
-                    href={`/blog/tag/${encodeURIComponent(tag)}`}
-                    className="rounded-full border border-border/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider transition-colors hover:bg-foreground hover:text-background"
-                  >
-                    {tag}
-                  </Link>
-                ))}
-              </div>
+              {" / "}
+              <span className="font-medium text-foreground/80">{post.tags[0]}</span>
             </>
           ) : null}
-        </div>
-        <CardTitle className="text-balance text-xl tracking-tight">
-          <Link
-            href={post.url}
-            className="transition-colors hover:text-foreground"
-          >
-            {post.title}
-          </Link>
-        </CardTitle>
-        <CardDescription className="line-clamp-3 text-sm text-muted-foreground">
-          {post.description}
-        </CardDescription>
-      </CardHeader>
-      <div className="px-6 pb-6">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-muted-foreground">
-            by{" "}
-            {authors.map((a, i) => (
-              <span key={a.handle}>
-                {i > 0 ? ", " : ""}
-                <Link
-                  href={`/blog/author/${encodeURIComponent(a.handle)}`}
-                  className="font-medium text-foreground/80 transition-colors hover:text-foreground"
-                >
-                  {a.name}
-                </Link>
-              </span>
-            ))}
-          </span>
-          {post.tags.length > 2 ? (
-            <TagList tags={post.tags.slice(2)} size="sm" />
-          ) : null}
-        </div>
+        </span>
       </div>
-    </Card>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-balance font-serif text-2xl leading-snug tracking-tight text-foreground transition-colors group-hover:text-foreground/70">
+          {post.title}
+        </h3>
+        <p className="line-clamp-2 text-pretty text-sm text-muted-foreground">
+          {post.description}
+        </p>
+      </div>
+    </Link>
   )
 }

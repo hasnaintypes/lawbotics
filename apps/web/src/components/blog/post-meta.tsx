@@ -1,6 +1,4 @@
 import Link from "next/link"
-import { Calendar, Clock } from "lucide-react"
-import { Separator } from "@workspace/ui/components/separator"
 import type { Post } from "@/lib/blog/types"
 import { TagList } from "./tag-list"
 
@@ -77,16 +75,10 @@ export function PostMeta({ post }: { post: Post }) {
             by {formatAuthorNames(authors)}
           </span>
         </span>
-        <div className="flex items-center gap-3 text-xs">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="size-3.5" />
-            <time dateTime={post.date}>{post.date}</time>
-          </span>
-          <Separator orientation="vertical" className="h-3" />
-          <span className="inline-flex items-center gap-1">
-            <Clock className="size-3.5" />
-            {post.readingTime} min read
-          </span>
+        <div className="flex items-center gap-2 text-xs">
+          <time dateTime={post.date}>{post.date}</time>
+          <span aria-hidden="true">·</span>
+          <span>{post.readingTime} min read</span>
         </div>
       </div>
       {post.tags.length > 0 ? (

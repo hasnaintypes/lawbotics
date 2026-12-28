@@ -1,19 +1,34 @@
-import { Button } from "@workspace/ui/components/button"
+import type { Metadata } from "next"
+import { APP_NAME } from "@workspace/ui/lib/config"
+import { Hero } from "@/components/sections/hero"
+import { AudienceRouter } from "@/components/sections/audience-router"
+import { CenteredMediaHero } from "@/components/sections/centered-media-hero"
+import { ProductInnovation } from "@/components/sections/product-innovation"
+import { Stats } from "@/components/sections/stats"
+import { PolicyLinkGrid } from "@/components/sections/policy-link-grid"
+import { pageMetadata } from "@/lib/metadata"
+
+const HOME_TITLE = `${APP_NAME} | AI for Legal Professionals`
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: HOME_TITLE,
+    description:
+      "The AI contract-review platform legal teams trust to catch risk, draft redlines, and move every matter forward faster.",
+    path: "/",
+  }),
+  title: { absolute: HOME_TITLE },
+}
 
 export default function Page() {
   return (
-    <div className="flex p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="text-muted-foreground font-mono text-xs">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <>
+      <Hero />
+      <AudienceRouter />
+      <CenteredMediaHero />
+      <ProductInnovation />
+      <Stats />
+      <PolicyLinkGrid />
+    </>
   )
 }

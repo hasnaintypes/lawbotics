@@ -2,7 +2,11 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { allAuthors, allPosts } from "content-collections"
+import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import { Container } from "@/components/sections/container"
 import { PostCard } from "@/components/blog/post-card"
+import { AvatarNextImage } from "@/components/blog/avatar-image"
+import { pageMetadata } from "@/lib/metadata"
 
 type Params = { handle: string }
 
@@ -16,10 +20,11 @@ export async function generateMetadata(
   const { handle } = await params
   const author = allAuthors.find((a) => a.handle === handle)
   if (!author) return {}
-  return {
-    title: `${author.name}`,
+  return pageMetadata({
+    title: author.name,
     description: author.bio ?? `Articles by ${author.name}.`,
-  }
+    path: `/blog/author/${encodeURIComponent(handle)}`,
+  })
 }
 
 export default async function AuthorPage({
@@ -44,45 +49,53 @@ export default async function AuthorPage({
     .toUpperCase()
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <Link
-        href="/blog"
-        className="mb-8 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        ← Back to blog
-      </Link>
+    <>
+      <Container className="pt-16 pb-10 sm:pt-24 sm:pb-16">
+        <Link
+          href="/blog"
+          className="mb-8 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          ← Back to blog
+        </Link>
 
-      <header className="mb-12 flex items-start gap-5">
-        <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-lg font-semibold text-foreground">
-          {initials || author.name[0]}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <div className="flex items-center gap-3">
+          <Avatar className="size-8 shrink-0 overflow-hidden rounded-full">
+            {author.avatar ? (
+              <AvatarNextImage src={author.avatar} alt={author.name} />
+            ) : null}
+            <AvatarFallback className="text-xs font-semibold">
+              {initials || author.name[0]}
+            </AvatarFallback>
+          </Avatar>
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             Author
           </p>
-          <h1 className="mt-1 text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-            {author.name}
-          </h1>
-          {author.bio ? (
-            <p className="mt-3 max-w-2xl text-pretty text-base text-muted-foreground">
-              {author.bio}
-            </p>
-          ) : null}
-          <p className="mt-3 font-mono text-xs text-muted-foreground">
-            {posts.length} {posts.length === 1 ? "post" : "posts"}
-          </p>
         </div>
-      </header>
+        <h1 className="mt-3 text-balance font-serif text-6xl tracking-tight sm:text-7xl">
+          {author.name}
+        </h1>
 
-      {posts.length === 0 ? (
-        <p className="text-muted-foreground">No articles yet.</p>
-      ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <PostCard key={post.slug} post={post} />
-          ))}
-        </div>
-      )}
-    </section>
+        {author.bio ? (
+          <p className="mt-6 max-w-2xl text-pretty text-lg text-muted-foreground">
+            {author.bio}
+          </p>
+        ) : null}
+        <p className="mt-4 text-sm text-muted-foreground">
+          {posts.length} {posts.length === 1 ? "post" : "posts"}
+        </p>
+      </Container>
+
+      <Container className="pb-24">
+        {posts.length === 0 ? (
+          <p className="text-muted-foreground">No articles yet.</p>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post) => (
+              <PostCard key={post.slug} post={post} />
+            ))}
+          </div>
+        )}
+      </Container>
+    </>
   )
 }
