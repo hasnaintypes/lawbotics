@@ -1,10 +1,16 @@
 name: CI
 
+# TODO: Add DATABASE_URL_UNPOOLED as a GitHub Actions secret (the Neon direct/
+# non-pooled connection string) once a real production migration job is added
+# here. drizzle-kit migrate needs the direct connection — PgBouncer's
+# transaction-mode pooling breaks the session-level behavior migrations rely
+# on (advisory locks, prepared statements). See packages/database/drizzle.config.ts.
+
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 env:
@@ -12,6 +18,27 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
+  changeset:
+    name: Changeset
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      # Fails the PR if packages changed since master with no changeset.
+      # For a change that needs no release (docs, tests, tooling), run
+      # `pnpm changeset --empty` to add a changeset that bumps nothing.
+      - run: pnpm changeset status --since master
+
   lint:
     name: Lint
     runs-on: ubuntu-latest

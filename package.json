@@ -16,9 +16,13 @@
     "db:studio": "pnpm --filter @workspace/database db:studio",
     "auth:generate": "pnpm --filter @workspace/auth auth:generate",
     "env:check": "node --experimental-strip-types scripts/env-check.ts",
-    "dedupe:check": "pnpm dedupe --check"
+    "dedupe:check": "pnpm dedupe --check",
+    "changeset": "changeset",
+    "version-packages": "changeset version"
   },
   "devDependencies": {
+    "@changesets/changelog-git": "catalog:",
+    "@changesets/cli": "catalog:",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "prettier": "^3.9.4",
