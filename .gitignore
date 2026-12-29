@@ -44,6 +44,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# product docs — symlink to the Obsidian vault (source of truth owned by solo-cto-agent)
+docs/product
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
