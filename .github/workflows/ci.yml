@@ -37,7 +37,7 @@ jobs:
       # Fails the PR if packages changed since master with no changeset.
       # For a change that needs no release (docs, tests, tooling), run
       # `pnpm changeset --empty` to add a changeset that bumps nothing.
-      - run: pnpm changeset status --since master
+      - run: pnpm changeset status --since origin/master
 
   lint:
     name: Lint
@@ -168,4 +168,4 @@ jobs:
         run: pnpm db:migrate
 
       - name: Run integration tests
-        run: pnpm turbo test --filter=@workspace/auth --filter=@workspace/api
+        run: pnpm turbo test --filter=@workspace/auth --filter=@workspace/database

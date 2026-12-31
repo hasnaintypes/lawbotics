@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: lawbotics-api
+    runtime: python
+    rootDir: apps/api
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen
+    startCommand: uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+
+  - type: worker
+    name: lawbotics-worker
+    runtime: python
+    rootDir: apps/worker
+    plan: starter
+    buildCommand: pip install uv && uv sync --frozen
+    startCommand: uv run celery -A app.celery_app worker --loglevel=info
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: lawbotics-redis
+          property: connectionString
+
+  - type: redis
+    name: lawbotics-redis
+    plan: starter
+    ipAllowList: []
